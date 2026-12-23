@@ -1,4 +1,4 @@
-# Poll App
+# Poll Api
 
 API REST para criação de enquetes, registro de votos e apuração de resultados.
 
