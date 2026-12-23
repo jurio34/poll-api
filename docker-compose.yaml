@@ -1,0 +1,14 @@
+services:
+  poll-db:
+    image: postgres:17
+    container_name: poll_db
+    environment:
+      POSTGRES_DB: polls_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - poll-db-data:/var/lib/postgresql/data
+volumes:
+  poll-db-data:
