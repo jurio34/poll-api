@@ -7,6 +7,7 @@ import br.com.gtg.pool_app.dto.PollResponse;
 import br.com.gtg.pool_app.repository.OptionRepository;
 import br.com.gtg.pool_app.repository.PollRepository;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,7 +33,14 @@ class PollServiceTest {
     @InjectMocks
     private PollService pollService;
 
+    private LocalDateTime closesAt;
+    private String question;
 
+    @BeforeEach
+    void setUp(){
+         closesAt = LocalDateTime.now().plusDays(1);
+         question = "Qual é a melhor linguagem para desenvolvimento web?";
+          }
     @Test
     @DisplayName("Deve criar enquete com sucesso")
     void createPollSuccess(){
@@ -40,13 +48,13 @@ class PollServiceTest {
         opt.add("JavaScript");
         opt.add("Go");
         opt.add("TypeScript");
-        LocalDateTime closesAt = LocalDateTime.now().plusDays(1);
-        PollRequest req = new PollRequest("Qual é a melhor linguagem para desenvolvimento web?", closesAt, opt);
+
+        PollRequest req = new PollRequest(question, closesAt, opt);
 
         when(pollRepository.save(ArgumentMatchers.any())).thenAnswer(returnsFirstArg());
 
         PollResponse res = pollService.createPoll(req);
-        Assertions.assertEquals("Qual é a melhor linguagem para desenvolvimento web?", res.question());
+        Assertions.assertEquals(question, res.question());
         Assertions.assertEquals(closesAt, res.closesAt());
         List<String> labels = res.options().stream()
                 .map(option -> option.label())
@@ -58,9 +66,7 @@ class PollServiceTest {
     void createOffBoundsLowerBoundPoll(){
         List<String> opt = new ArrayList<>();
         opt.add("JavaScript");
-
-        LocalDateTime closesAt = LocalDateTime.now().plusDays(1);
-        PollRequest req = new PollRequest("Qual é a melhor linguagem para desenvolvimento web?", closesAt, opt);
+        PollRequest req = new PollRequest(question, closesAt, opt);
 
         ResponseStatusException ex = Assertions.assertThrows(
                 ResponseStatusException.class,
@@ -79,8 +85,7 @@ class PollServiceTest {
         opt.add("C#");
         opt.add("Python");
 
-        LocalDateTime closesAt = LocalDateTime.now().plusDays(1);
-        PollRequest req = new PollRequest("Qual é a melhor linguagem para desenvolvimento web?", closesAt, opt);
+        PollRequest req = new PollRequest(question, closesAt, opt);
 
         ResponseStatusException ex = Assertions.assertThrows(
                 ResponseStatusException.class,
@@ -94,8 +99,8 @@ class PollServiceTest {
         List<String> opt = new ArrayList<>();
         opt.add("Java");
         opt.add("Java");
-        LocalDateTime closesAt = LocalDateTime.now().plusDays(1);
-        PollRequest req = new PollRequest("Qual é a melhor linguagem para desenvolvimento web?", closesAt, opt);
+
+        PollRequest req = new PollRequest(question, closesAt, opt);
         ResponseStatusException ex = Assertions.assertThrows(
                 ResponseStatusException.class,
                 () -> pollService.createPoll(req));
