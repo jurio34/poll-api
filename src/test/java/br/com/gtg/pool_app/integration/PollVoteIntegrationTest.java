@@ -98,16 +98,13 @@ public class PollVoteIntegrationTest {
         UUID javascript = poll.options().get(0).optionId();
         UUID go = poll.options().get(1).optionId();
 
-
         voteService.vote(new VoteRequest(javascript, "a@gmail.com"), poll.pollId());
         voteService.vote(new VoteRequest(javascript, "b@gmail.com"), poll.pollId());
         voteService.vote(new VoteRequest(go, "c@gmail.com"), poll.pollId());
 
-
         voteService.vote(new VoteRequest(otherPoll.options().get(0).optionId(), "a@gmail.com"), otherPoll.pollId());
 
         List<OptionResultResponse> results = pollService.getResults(poll.pollId());
-
 
         Assertions.assertEquals(3, results.size());
 
