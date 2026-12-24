@@ -51,8 +51,6 @@ public class PollVoteIntegrationTest {
 
     private PollResponse poll;
 
-
-
     @BeforeEach
     void setUp() {
         PollRequest request = new PollRequest(
