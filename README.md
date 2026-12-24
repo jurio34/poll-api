@@ -1,4 +1,4 @@
-# Poll Api
+# Poll API
 
 API REST para criação de enquetes, registro de votos e apuração de resultados.
 
@@ -12,6 +12,7 @@ Cada enquete tem entre 2 e 5 opções e uma data de encerramento. Cada e-mail po
 - **Flyway** para versionar o schema
 - **Lombok**
 - **JUnit 5 + Mockito** para testes unitários
+- **Testcontainers** para testes de integração
 - **Docker Compose** para subir o banco localmente
 
 ## Como rodar
@@ -45,7 +46,7 @@ A API fica disponível em `http://localhost:8080`.
 ./mvnw test
 ```
 
-> `PoolAppApplicationTests` sobe o contexto completo do Spring e precisa do banco no ar. Para rodar só os testes unitários dos services:
+> `PollVoteIntegrationTest` sobe o contexto completo do Spring e usa Testcontainers para criar um PostgreSQL 17 próprio. Basta o Docker estar rodando, sem precisar do `docker compose up`. Para rodar só os testes unitários dos services:
 >
 > ```bash
 > ./mvnw test -Dtest='*ServiceTest'
