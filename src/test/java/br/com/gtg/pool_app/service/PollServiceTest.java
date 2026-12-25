@@ -20,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -110,12 +111,9 @@ class PollServiceTest {
     @Test
     @DisplayName("Deve rejeitar enquetes com mais de 1 semana")
     void maxLimitClosesAt(){
-        LocalDateTime closesAt = LocalDateTime.now().plusDays(8);
-        List<String> opt = new ArrayList<>();
-        opt.add("JavaScript");
-        opt.add("Go");
-        opt.add("TypeScript");
-        PollRequest req = new PollRequest(question, closesAt, opt);
+        LocalDateTime eightDays = LocalDateTime.now(ZoneOffset.UTC).plusDays(8);
+
+        PollRequest req = new PollRequest(question, eightDays, List.of("JavaScript", "Go"));
 
         ResponseStatusException ex = Assertions.assertThrows(
                 ResponseStatusException.class,
@@ -123,5 +121,16 @@ class PollServiceTest {
         Assertions.assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
         verify(pollRepository, never()).save(ArgumentMatchers.any());
     }
+    @Test
+    @DisplayName("Deve criar enquete com exatamente 1 semana de vencimento")
+    void createOneWeekPoll(){
+        LocalDateTime oneWeek = LocalDateTime.now(ZoneOffset.UTC).plusDays(7);
 
+        PollRequest req = new PollRequest(question, oneWeek, List.of("JavaScript", "Go"));
+
+        when(pollRepository.save(ArgumentMatchers.any())).thenAnswer(returnsFirstArg());
+
+        PollResponse res = pollService.createPoll(req);
+        Assertions.assertEquals(oneWeek, res.closesAt());
+    }
 }
