@@ -107,5 +107,21 @@ class PollServiceTest {
         Assertions.assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
         verify(pollRepository, never()).save(ArgumentMatchers.any());
     }
+    @Test
+    @DisplayName("Deve rejeitar enquetes com mais de 1 semana")
+    void maxLimitClosesAt(){
+        LocalDateTime closesAt = LocalDateTime.now().plusDays(8);
+        List<String> opt = new ArrayList<>();
+        opt.add("JavaScript");
+        opt.add("Go");
+        opt.add("TypeScript");
+        PollRequest req = new PollRequest(question, closesAt, opt);
+
+        ResponseStatusException ex = Assertions.assertThrows(
+                ResponseStatusException.class,
+                () -> pollService.createPoll(req));
+        Assertions.assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        verify(pollRepository, never()).save(ArgumentMatchers.any());
+    }
 
 }

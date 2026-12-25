@@ -14,6 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.*;
 
 @Service
@@ -23,9 +26,18 @@ public class PollService {
     @Autowired
     private OptionRepository optionRepository;
 
+    private static final Duration MAX_DURATION = Duration.ofDays(7);
+    private static final Duration CLOCK_TOLERANCE = Duration.ofMinutes(5);
+
     @Transactional
     public PollResponse createPoll(PollRequest request){
         Set<String> uniqueOptions = new HashSet<>(request.options());
+        LocalDateTime limit = LocalDateTime.now(ZoneOffset.UTC)
+                .plus(MAX_DURATION)
+                .plus(CLOCK_TOLERANCE);
+        if(request.closesAt().isAfter(limit)){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "o tempo máximo da enquete é de 1 semana");
+        }
 
         if(request.options().size() < 2 || request.options().size() > 5){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "a enquete precisa ter pelo menos 2 opções e no máximo 5");
